@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Экспорт / импорт данных</title>
+<style>
+  body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 18px; }
+  input, button { padding: 8px; margin: 6px 0; width: 100%; box-sizing: border-box; }
+  button { cursor: pointer; }
+  .msg { font-size: 13px; color: #555; margin-top: 6px; }
+  hr { margin: 24px 0; }
+</style>
+</head>
+<body>
+  <h1>🔒 Экспорт / импорт данных кампаний</h1>
+  <p>Пароль — значение переменной окружения <code>ADMIN_SECRET</code> на сервере.</p>
+
+  <label>Пароль</label>
+  <input type="password" id="secret" placeholder="ADMIN_SECRET">
+
+  <h2>Экспорт (скачать текущие данные)</h2>
+  <button id="exportBtn">Скачать data.json</button>
+  <div class="msg" id="exportMsg"></div>
+
+  <hr>
+
+  <h2>Импорт (загрузить данные на новый сервер)</h2>
+  <p>⚠️ Это полностью заменит текущие данные на сервере тем файлом, который ты загрузишь.</p>
+  <input type="file" id="fileInput" accept="application/json">
+  <button id="importBtn">Загрузить и заменить</button>
+  <div class="msg" id="importMsg"></div>
+
+  <script>
+    const secretInput = document.getElementById('secret');
+
+    document.getElementById('exportBtn').addEventListener('click', async () => {
+      const secret = secretInput.value;
+      const msg = document.getElementById('exportMsg');
+      msg.textContent = 'Скачивание...';
+      const res = await fetch(`/api/admin/export?secret=${encodeURIComponent(secret)}`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        msg.textContent = 'Ошибка: ' + (err.error || res.statusText);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      a.click();
+      msg.textContent = 'Готово, файл скачан.';
+    });
+
+    document.getElementById('importBtn').addEventListener('click', async () => {
+      const secret = secretInput.value;
+      const msg = document.getElementById('importMsg');
+      const file = document.getElementById('fileInput').files[0];
+      if (!file) { msg.textContent = 'Сначала выбери файл data.json'; return; }
+      const text = await file.text();
+      msg.textContent = 'Загрузка...';
+      const res = await fetch(`/api/admin/import?secret=${encodeURIComponent(secret)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: text
+      });
+      const result = await res.json().catch(() => ({}));
+      msg.textContent = res.ok ? 'Готово, данные заменены.' : 'Ошибка: ' + (result.error || res.statusText);
+    });
+  </script>
+</body>
+</html>

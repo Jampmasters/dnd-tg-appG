@@ -1,0 +1,170 @@
+:root {
+  --bg: var(--tg-theme-bg-color, #17181c);
+  --text: var(--tg-theme-text-color, #f0f0f0);
+  --hint: var(--tg-theme-hint-color, #8a8a8a);
+  --link: var(--tg-theme-link-color, #6ab7ff);
+  --button: var(--tg-theme-button-color, #6ab7ff);
+  --button-text: var(--tg-theme-button-text-color, #ffffff);
+  --card: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: 40px;
+}
+
+#app { padding: 12px 14px 40px; }
+
+#loading { text-align: center; padding: 60px 0; color: var(--hint); }
+
+h1 { font-size: 20px; margin: 6px 0 14px; }
+h2 { font-size: 15px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.04em; margin: 22px 0 10px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.field label { font-size: 12px; color: var(--hint); }
+
+input[type="text"], input[type="number"], textarea, select {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  width: 100%;
+  font-family: inherit;
+}
+
+textarea { resize: vertical; min-height: 60px; }
+
+.stat-box { text-align: center; }
+.stat-box input { text-align: center; font-size: 20px; font-weight: 600; }
+.stat-box label { text-align: center; }
+
+.checkline {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 0; font-size: 13px; border-bottom: 1px solid var(--border);
+}
+.checkline:last-child { border-bottom: none; }
+.checkline input { width: 16px; height: 16px; }
+
+.char-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.char-card .name { font-weight: 600; font-size: 16px; }
+.char-card .sub { color: var(--hint); font-size: 13px; margin-top: 2px; }
+
+.back-btn {
+  background: none; border: none; color: var(--link);
+  font-size: 14px; margin-bottom: 10px; cursor: pointer; padding: 0;
+}
+
+.saved-badge {
+  display: inline-block; font-size: 11px; color: #7CFC9A;
+  opacity: 0; transition: opacity 0.3s; margin-left: 8px;
+}
+.saved-badge.show { opacity: 1; }
+
+.hp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.mod {
+  font-weight: 600;
+  color: var(--link);
+  min-width: 34px;
+  text-align: right;
+}
+
+.checkline .mod { margin-left: auto; }
+.checkline span:nth-child(2) { flex: 1; }
+
+.hint { color: var(--hint); font-size: 12px; font-weight: 400; }
+
+.stat-box .mod {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 2px;
+  color: var(--hint);
+}
+
+.add-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  background: rgba(106,183,255,0.12);
+  border: 1px dashed var(--link);
+  color: var(--link);
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.add-btn:active { opacity: 0.7; }
+
+.remove-btn {
+  background: none;
+  border: none;
+  color: #ff6b6b;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.list-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.list-item textarea { flex: 1; }
+
+.slot-row {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+}
+.slot-row:last-child { border-bottom: none; }
+
+.slot-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.slot-label { font-size: 12px; color: var(--hint); }
+.slot-level, .slot-total { width: 56px; text-align: center; }
+
+.bubbles { display: flex; gap: 6px; flex-wrap: wrap; }
+.bubble {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--link);
+  cursor: pointer;
+  display: inline-block;
+}
+.bubble.filled { background: var(--link); }
