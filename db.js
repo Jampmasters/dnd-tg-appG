@@ -47,6 +47,7 @@ function emptyCharacter(name) {
     deathSaves: { success: 0, fail: 0 },
     attacks: '',
     equipment: '',
+    currency: { cp: 0, sp: 0, gp: 0, pp: 0 },
     featuresTraits: [], // список умений/особенностей, каждое отдельной строкой с возможностью добавить/удалить
     proficienciesLanguages: '',
     spellcasting: {
@@ -71,6 +72,12 @@ function migrateSheet(sheet) {
   }
   if (typeof sheet.skillProficiencyLimit !== 'number') {
     sheet.skillProficiencyLimit = 0;
+  }
+  if (!sheet.currency || typeof sheet.currency !== 'object') {
+    sheet.currency = { cp: 0, sp: 0, gp: 0, pp: 0 };
+  }
+  if ('ep' in sheet.currency) {
+    delete sheet.currency.ep;
   }
   return sheet;
 }

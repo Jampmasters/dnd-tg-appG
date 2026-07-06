@@ -43,6 +43,13 @@ function countProficientSkills(sheet) {
   return Object.values(sheet.skills).filter(Boolean).length;
 }
 
+function totalInGold(currency) {
+  return (currency.cp || 0) / 100 + (currency.sp || 0) / 10 + (currency.gp || 0) + (currency.pp || 0) * 10;
+}
+function fmtGold(n) {
+  return (Math.round(n * 100) / 100).toString().replace('.', ',');
+}
+
 function skillLabel(key) {
   const map = {
     acrobatics: 'Акробатика', animalHandling: 'Уход за животными', arcana: 'Магия',
@@ -213,7 +220,16 @@ function renderSheet(userId, sheet, canEdit, showBack = false) {
     </div>
 
     <h2>Снаряжение</h2>
-    <div class="card"><textarea data-field="equipment">${escapeHtml(sheet.equipment)}</textarea></div>
+    <div class="card">
+      <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="field"><label>ММ (медь)</label><input type="number" min="0" class="currency-input" data-currency="cp" value="${sheet.currency.cp}"></div>
+        <div class="field"><label>СМ (серебро)</label><input type="number" min="0" class="currency-input" data-currency="sp" value="${sheet.currency.sp}"></div>
+        <div class="field"><label>ЗМ (золото)</label><input type="number" min="0" class="currency-input" data-currency="gp" value="${sheet.currency.gp}"></div>
+        <div class="field"><label>ПМ (платина)</label><input type="number" min="0" class="currency-input" data-currency="pp" value="${sheet.currency.pp}"></div>
+      </div>
+      <div class="hint" id="currencyTotal">Итого в золоте: ${fmtGold(totalInGold(sheet.currency))}</div>
+      <textarea data-field="equipment">${escapeHtml(sheet.equipment)}</textarea>
+    </div>
 
     <h2>Умения и особенности</h2>
     <div class="card">
@@ -344,6 +360,18 @@ function bindStatsAndSkills(sheet) {
       recomputeDerived(sheet);
     });
   }
+
+  // Деньги — пересчёт суммы в золоте на лету
+  appEl.querySelectorAll('.currency-input').forEach((el) => {
+    el.addEventListener('input', () => {
+      const key = el.dataset.currency;
+      const value = Number(el.value);
+      sheet.currency[key] = value;
+      debounceSave(`currency.${key}`, value);
+      const totalEl = document.getElementById('currencyTotal');
+      if (totalEl) totalEl.textContent = `Итого в золоте: ${fmtGold(totalInGold(sheet.currency))}`;
+    });
+  });
 }
 
 function bindSlots(sheet) {
@@ -477,7 +505,7 @@ socket.on('character-updated', ({ userId, field, value }) => {
   }
 
   // Поля, требующие полной перерисовки раздела (списки, ячейки заклинаний, лимиты)
-  const structuralFields = ['spellcasting.slots', 'featuresTraits', 'skills', 'savingThrows', 'skillProficiencyLimit', 'stats'];
+  const structuralFields = ['spellcasting.slots', 'featuresTraits', 'skills', 'savingThrows', 'skillProficiencyLimit', 'stats', 'currency'];
   if (structuralFields.some((f) => field === f || field.startsWith(f + '.'))) {
     renderSheet(currentUserId, entry.sheet, true, STATE.role === 'dm');
     return;
